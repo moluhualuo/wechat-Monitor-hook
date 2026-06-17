@@ -36,6 +36,8 @@ wechat_base.apk
 *.tmp
 *.bak
 *.swp
+logs/
+logs_wechat_monitor_*.txt
 
 # === 操作系统 ===
 .DS_Store

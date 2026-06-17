@@ -48,11 +48,12 @@ WeChat 8.0.68 动态插桩脚本，按用途分为四大类。
 
 ---
 
-## 四、payment/ 支付监控 — 1 个脚本
+## 四、payment/ 支付监控 — 2 个脚本
 
 | 脚本 | 核心功能 | Hook 目标 |
 |------|----------|-----------|
 | `frida_kinda_pay_monitor.js` | **libkinda_android.so 支付消息监听** | Native: `notifyHKOfflineNewXml`(0x77DF34)、`OfflineUseCase dispatch`(0xAB0834)、`paymsg handler`(0xBE9628)、`handleShowCashierCmd`(0xA70B24)、`notifyPayerMsgListUpdate`(0x8519F4/0x833828)、`handleShowCashierWithCashierMsgInfo`(0xA77EA0)；Java: `KCollectPayerMsgCallback.call`、`TenpayCgiCallback.onSuccess/onError` |
+| `frida_pay_receive_test.js` | **支付/收款监听测试** | Java: `h8.U8/W8/Z8`、`xv0.t9.n`、`xv0.wc.j` 中检测 `type=49 + paymsg` 并调用 `aa.d()` 解析；Java: `VoidKCollectPayerMsgCallback.call`、`KQRCodeCollectionService`、`TenpayCgiCallback`；Native: libkinda 关键支付/收款偏移 |
 
 ---
 
@@ -105,7 +106,8 @@ frida -U -n com.tencent.mm:push -l frida/<script>.js
 6. frida_parse_lvbuf.js         → 解析 lvbuffer 附加数据
 7. frida_friend_send_chain.js   → 追踪发送链路
 8. frida_active_send_rpc.js     → 主动发送消息（RPC）
-9. frida_kinda_pay_monitor.js   → 监控支付消息
+9. frida_kinda_pay_monitor.js   → 监控支付 native 链路
+10. frida_pay_receive_test.js   → 测试支付 XML 与收款回调
 ```
 
 ---

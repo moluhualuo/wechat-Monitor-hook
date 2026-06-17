@@ -1,7 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">微信聊天监听</string>
+    <string name="app_name">花花WeChatPlugin</string>
     <string name="settings_title">设置</string>
+    <string name="settings_subtitle">白蓝色模块控制台</string>
+    <string name="page_home">主页</string>
+    <string name="page_features">功能</string>
+    <string name="page_settings">设置</string>
+    <string name="home_title">运行主页</string>
+    <string name="home_desc">查看模块状态和最近消息</string>
+    <string name="features_title">功能中心</string>
+    <string name="features_desc">执行主动发送、日志导出和清空操作</string>
+    <string name="settings_page_title">模块设置</string>
+    <string name="settings_page_desc">配置监听开关、日志开关和保存位置</string>
+    <string name="module_logs_title">日志管理模块</string>
+    <string name="module_logs_desc">查看日志目录，执行导出和清空操作</string>
+    <string name="module_preview_title">消息预览模块</string>
+    <string name="module_preview_desc">聚合数据库和日志中的最近消息</string>
+    <string name="section_monitor">监听控制</string>
+    <string name="section_status">运行状态</string>
     <string name="enable_monitor">启用监听</string>
     <string name="log_messages">记录消息日志</string>
     <string name="save_location">日志位置</string>
@@ -13,14 +29,23 @@
     <string name="preview_title">接收消息预览</string>
     <string name="preview_empty">暂无接收消息预览</string>
     <string name="preview_loading_failed">预览读取失败</string>
-
     <string name="send_section_title">主动发送</string>
-    <string name="send_section_hint">点击发送后,通过广播直达微信进程内的 Hook,无需文件,无需切回微信</string>
-    <string name="send_talker_hint">talker (微信号 / wxid / filehelper / *@chatroom)</string>
+    <string name="send_section_hint">点击发送后，通过广播直达微信进程内的 Hook，无需文件，无需切回微信</string>
+    <string name="send_talker_hint">talker（微信号 / wxid / filehelper / *@chatroom）</string>
     <string name="send_content_hint">消息内容</string>
     <string name="send_button">立即发送</string>
     <string name="send_default_talker">filehelper</string>
     <string name="send_invalid">请填写 talker 和消息内容</string>
-    <string name="send_command_written">广播已发送至微信进程,等待 Hook 执行: %1$s</string>
-    <string name="send_command_failed">命令写入失败: %1$s</string>
+    <string name="send_command_written">广播已发送至微信进程，等待 Hook 执行：%1$s</string>
+    <string name="send_command_failed">命令写入失败：%1$s</string>
+    <string name="qr_capture_title">二维码保存</string>
+    <string name="qr_capture_desc">主动打开微信收款码或赞赏码页面，并保存真实二维码图片</string>
+    <string name="capture_collect_qr">保存收款码</string>
+    <string name="capture_reward_qr">保存赞赏码</string>
+    <string name="qr_capture_collect_sent">已请求微信保存收款二维码</string>
+    <string name="qr_capture_reward_sent">已请求微信保存赞赏码</string>
+    <string name="qr_capture_failed">二维码保存触发失败：%1$s</string>
+    <string name="qr_capture_cache_trying">正在尝试后台缓存保存</string>
+    <string name="qr_capture_collect_cached_saved">已从缓存后台保存收款码：%1$s</string>
+    <string name="qr_capture_reward_cached_saved">已从缓存后台保存赞赏码：%1$s</string>
 </resources>

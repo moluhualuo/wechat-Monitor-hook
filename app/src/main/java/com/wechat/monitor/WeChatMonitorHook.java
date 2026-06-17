@@ -9,13 +9,18 @@ import androidx.annotation.NonNull;
 import com.wechat.monitor.core.HookInstaller;
 import com.wechat.monitor.core.MonitorContext;
 import com.wechat.monitor.hooks.ActiveSenderHook;
+import com.wechat.monitor.hooks.AppBrandOpenHook;
+import com.wechat.monitor.hooks.CollectQrHook;
+import com.wechat.monitor.hooks.ContactListHook;
 import com.wechat.monitor.hooks.ContactNicknameHook;
 import com.wechat.monitor.hooks.EventBusHook;
+import com.wechat.monitor.hooks.LauncherMenuHook;
 import com.wechat.monitor.hooks.SendMessageHook;
 import com.wechat.monitor.hooks.SendTriggerHook;
 import com.wechat.monitor.hooks.StorageMessageHook;
 import com.wechat.monitor.hooks.UiEventHook;
 import com.wechat.monitor.hooks.WcdbMessageHook;
+import com.wechat.monitor.model.DynamicHookResolver;
 import com.wechat.monitor.model.HookTargets;
 
 import java.lang.reflect.Method;
@@ -76,6 +81,7 @@ public final class WeChatMonitorHook extends XposedModule {
                     monitorContext.log("Application.attach classLoader=" + runtimeCl.getClass().getName());
                     if (!hooksInstalled) {
                         monitorContext.setClassLoader(runtimeCl);
+                        monitorContext.setDynamicHookTargets(DynamicHookResolver.resolve(monitorContext));
                         installHooks(monitorContext);
                     }
                 }
@@ -95,8 +101,12 @@ public final class WeChatMonitorHook extends XposedModule {
             new WcdbMessageHook(),
             new StorageMessageHook(),
             new ContactNicknameHook(),
+            new ContactListHook(),
             new EventBusHook(),
-            new UiEventHook()
+            new UiEventHook(),
+            new AppBrandOpenHook(),
+            new CollectQrHook(),
+            new LauncherMenuHook()
         };
 
         for (HookInstaller installer : installers) {

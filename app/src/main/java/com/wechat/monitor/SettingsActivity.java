@@ -2,18 +2,26 @@ package com.wechat.monitor;
 
 import android.content.Intent;
 import android.app.Activity;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewConfiguration;
 
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import com.wechat.monitor.qr.QrCacheStore;
+import com.wechat.monitor.sender.QrCaptureReceiver;
 
 import java.util.Collections;
 import java.util.Comparator;
@@ -42,6 +50,20 @@ public class SettingsActivity extends Activity {
     private EditText etSendTalker;
     private EditText etSendContent;
     private Button btnSend;
+    private Button btnCaptureCollect;
+    private Button btnCaptureReward;
+    private ScrollView scrollSettings;
+    private View pageHome;
+    private View pageFeatures;
+    private View pageSettings;
+    private Button navHome;
+    private Button navFeatures;
+    private Button navSettings;
+    private int currentPageIndex;
+    private float swipeDownX;
+    private float swipeDownY;
+    private int swipeTouchSlop;
+    private boolean swipeConsumed;
 
     private ConfigManager configManager;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -50,6 +72,7 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        applySystemBarTheme();
         setContentView(R.layout.activity_settings);
 
         configManager = new ConfigManager(this);
@@ -57,6 +80,13 @@ public class SettingsActivity extends Activity {
         initViews();
         loadData();
         setupListeners();
+    }
+
+    private void applySystemBarTheme() {
+        getWindow().setStatusBarColor(Color.parseColor("#FFEAF5FF"));
+        getWindow().setNavigationBarColor(Color.WHITE);
+        getWindow().getDecorView().setSystemUiVisibility(
+            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
     }
 
     @Override
@@ -85,6 +115,15 @@ public class SettingsActivity extends Activity {
         etSendTalker = findViewById(R.id.et_send_talker);
         etSendContent = findViewById(R.id.et_send_content);
         btnSend = findViewById(R.id.btn_send);
+        btnCaptureCollect = findViewById(R.id.btn_capture_collect);
+        btnCaptureReward = findViewById(R.id.btn_capture_reward);
+        scrollSettings = findViewById(R.id.scroll_settings);
+        pageHome = findViewById(R.id.page_home);
+        pageFeatures = findViewById(R.id.page_features);
+        pageSettings = findViewById(R.id.page_settings);
+        navHome = findViewById(R.id.nav_home);
+        navFeatures = findViewById(R.id.nav_features);
+        navSettings = findViewById(R.id.nav_settings);
     }
 
     private void loadData() {
@@ -137,6 +176,92 @@ public class SettingsActivity extends Activity {
         });
 
         btnSend.setOnClickListener(v -> writeSendCommand());
+        btnCaptureCollect.setOnClickListener(v -> saveQrFromCacheOrTrigger(
+            QrCaptureReceiver.TARGET_COLLECT,
+            R.string.qr_capture_collect_cached_saved,
+            R.string.qr_capture_collect_sent,
+            QrCacheStore::saveCachedCollect));
+        btnCaptureReward.setOnClickListener(v -> saveQrFromCacheOrTrigger(
+            QrCaptureReceiver.TARGET_REWARD,
+            R.string.qr_capture_reward_cached_saved,
+            R.string.qr_capture_reward_sent,
+            QrCacheStore::saveCachedReward));
+        setupNavigation();
+    }
+
+    private void setupNavigation() {
+        navHome.setOnClickListener(v -> showPage(pageHome));
+        navFeatures.setOnClickListener(v -> showPage(pageFeatures));
+        navSettings.setOnClickListener(v -> showPage(pageSettings));
+        swipeTouchSlop = ViewConfiguration.get(this).getScaledTouchSlop();
+        setupSwipeNavigation();
+        showPage(pageHome);
+    }
+
+    private void showPage(View targetPage) {
+        pageHome.setVisibility(targetPage == pageHome ? View.VISIBLE : View.GONE);
+        pageFeatures.setVisibility(targetPage == pageFeatures ? View.VISIBLE : View.GONE);
+        pageSettings.setVisibility(targetPage == pageSettings ? View.VISIBLE : View.GONE);
+        navHome.setSelected(targetPage == pageHome);
+        navFeatures.setSelected(targetPage == pageFeatures);
+        navSettings.setSelected(targetPage == pageSettings);
+        if (targetPage == pageHome) {
+            currentPageIndex = 0;
+        } else if (targetPage == pageFeatures) {
+            currentPageIndex = 1;
+        } else {
+            currentPageIndex = 2;
+        }
+        handler.post(() -> scrollSettings.smoothScrollTo(0, 0));
+    }
+
+    private void setupSwipeNavigation() {
+        scrollSettings.setOnTouchListener((view, event) -> {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    swipeDownX = event.getX();
+                    swipeDownY = event.getY();
+                    swipeConsumed = false;
+                    break;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    handleSwipeRelease(event);
+                    break;
+                default:
+                    break;
+            }
+            return false;
+        });
+    }
+
+    private void handleSwipeRelease(MotionEvent event) {
+        if (swipeConsumed) {
+            return;
+        }
+        float deltaX = event.getX() - swipeDownX;
+        float deltaY = event.getY() - swipeDownY;
+        float absX = Math.abs(deltaX);
+        float absY = Math.abs(deltaY);
+        int minDistance = Math.max(swipeTouchSlop * 6, 80);
+        if (absX < minDistance || absX < absY * 1.5f) {
+            return;
+        }
+        swipeConsumed = true;
+        if (deltaX < 0) {
+            showPageByIndex(currentPageIndex + 1);
+        } else {
+            showPageByIndex(currentPageIndex - 1);
+        }
+    }
+
+    private void showPageByIndex(int pageIndex) {
+        if (pageIndex <= 0) {
+            showPage(pageHome);
+        } else if (pageIndex == 1) {
+            showPage(pageFeatures);
+        } else {
+            showPage(pageSettings);
+        }
     }
 
     private void writeSendCommand() {
@@ -165,6 +290,57 @@ public class SettingsActivity extends Activity {
                 getString(R.string.send_command_failed, String.valueOf(t.getMessage())),
                 Toast.LENGTH_LONG).show();
         }
+    }
+
+    private void sendQrCaptureCommand(String target, int successMessageRes) {
+        try {
+            Intent intent = new Intent(QrCaptureReceiver.ACTION_CAPTURE_QR);
+            intent.setPackage("com.tencent.mm");
+            intent.putExtra(QrCaptureReceiver.EXTRA_TARGET, target);
+            intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
+            intent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
+            sendBroadcast(intent);
+            Toast.makeText(this, successMessageRes, Toast.LENGTH_LONG).show();
+        } catch (Throwable t) {
+            Toast.makeText(this,
+                getString(R.string.qr_capture_failed, String.valueOf(t.getMessage())),
+                Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void saveQrFromCacheOrTrigger(String target, int cacheSuccessMessageRes,
+                                          int fallbackMessageRes, CacheSaveAction action) {
+        setQrButtonsEnabled(false);
+        Toast.makeText(this, R.string.qr_capture_cache_trying, Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            QrCacheStore.SaveResult result;
+            try {
+                result = action.save();
+            } catch (Throwable t) {
+                result = null;
+            }
+            QrCacheStore.SaveResult finalResult = result;
+            handler.post(() -> {
+                setQrButtonsEnabled(true);
+                if (finalResult != null && finalResult.saved) {
+                    Toast.makeText(this,
+                        getString(cacheSuccessMessageRes, finalResult.path),
+                        Toast.LENGTH_LONG).show();
+                    refreshPreview();
+                    return;
+                }
+                sendQrCaptureCommand(target, fallbackMessageRes);
+            });
+        }, "qr-cache-save").start();
+    }
+
+    private void setQrButtonsEnabled(boolean enabled) {
+        btnCaptureCollect.setEnabled(enabled);
+        btnCaptureReward.setEnabled(enabled);
+    }
+
+    private interface CacheSaveAction {
+        QrCacheStore.SaveResult save();
     }
 
     private void updateStatus() {

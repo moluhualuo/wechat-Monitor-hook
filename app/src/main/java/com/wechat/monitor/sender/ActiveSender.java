@@ -5,6 +5,7 @@ import android.os.Looper;
 
 import com.wechat.monitor.core.MonitorContext;
 
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 
 /**
@@ -12,10 +13,9 @@ import java.lang.reflect.Method;
  * 对应 frida/send/frida_active_send_rpc.js 的 rpc.exports.sendtext(talker, content, type)。
  *
  * 反射调用链：
- *   px0.r1.a(talker)   -> 返回 px0.q1
- *   px0.q1.e(content)
- *   px0.q1.h(type)
- *   px0.q1.b()         -> 触发实际发送
+ *   8.0.72: u01.r1.a(talker) -> u01.q1.g/e/h/b
+ *   8.0.70: hz0.r1.a(talker) -> hz0.q1.g/e/h/b
+ *   8.0.68: px0.r1.a(talker) -> px0.q1.g/e/h/b
  *
  * 线程模型：实际反射调用切到 WeChat 主线程执行，避免在工作线程中调用 UI 相关组件。
  * 安全护栏：仅允许 type=1（普通文本），与 frida 脚本一致。
@@ -25,13 +25,14 @@ import java.lang.reflect.Method;
  */
 public final class ActiveSender {
 
-    private static final String R1_CLASS = "px0.r1";
-    private static final String Q1_CLASS = "px0.q1";
-
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
 
     private static volatile boolean warmed = false;
+    private static volatile String q1ClassName = "";
+    private static volatile String r1ClassName = "";
     private static volatile Method r1A;
+    private static volatile Constructor<?> q1Constructor;
+    private static volatile Method q1G;
     private static volatile Method q1E;
     private static volatile Method q1H;
     private static volatile Method q1B;
@@ -52,11 +53,33 @@ public final class ActiveSender {
             return false;
         }
         try {
-            Class<?> r1 = classLoader.loadClass(R1_CLASS);
-            Class<?> q1 = classLoader.loadClass(Q1_CLASS);
+            Class<?> q1 = loadFirstClass(classLoader, ctx.getQ1Candidates());
+            if (q1 == null) {
+                throw new ClassNotFoundException("Q1 candidates not found");
+            }
+            q1ClassName = q1.getName();
 
-            r1A = r1.getDeclaredMethod("a", String.class);
-            r1A.setAccessible(true);
+            Class<?> r1 = loadFirstClass(classLoader, ctx.getR1Candidates());
+            if (r1 != null) {
+                try {
+                    r1A = r1.getDeclaredMethod("a", String.class);
+                    r1A.setAccessible(true);
+                    r1ClassName = r1.getName();
+                } catch (Throwable ignored) {
+                    r1A = null;
+                    r1ClassName = "";
+                }
+            }
+
+            try {
+                q1Constructor = q1.getDeclaredConstructor();
+                q1Constructor.setAccessible(true);
+            } catch (Throwable ignored) {
+                q1Constructor = null;
+            }
+
+            q1G = q1.getDeclaredMethod("g", String.class);
+            q1G.setAccessible(true);
 
             q1E = q1.getDeclaredMethod("e", String.class);
             q1E.setAccessible(true);
@@ -67,8 +90,14 @@ public final class ActiveSender {
             q1B = q1.getDeclaredMethod("b");
             q1B.setAccessible(true);
 
+            if (r1A == null && q1Constructor == null) {
+                throw new NoSuchMethodException("no R1.a and no Q1.<init>");
+            }
+
             warmed = true;
-            ctx.log("ActiveSender 就绪 (R1.a=" + r1A.getName()
+            ctx.log("ActiveSender 就绪 (R1=" + (r1ClassName.isEmpty() ? "<none>" : r1ClassName)
+                + " Q1=" + q1ClassName
+                + " Q1.g=" + q1G.getName()
                 + " Q1.e=" + q1E.getName()
                 + " Q1.h=" + q1H.getName()
                 + " Q1.b=" + q1B.getName() + ")");
@@ -81,7 +110,8 @@ public final class ActiveSender {
     }
 
     public static boolean isReady() {
-        return warmed && r1A != null && q1E != null && q1H != null && q1B != null;
+        return warmed && (r1A != null || q1Constructor != null)
+            && q1G != null && q1E != null && q1H != null && q1B != null;
     }
 
     /**
@@ -126,12 +156,13 @@ public final class ActiveSender {
 
     private static void doSendOnMainThread(MonitorContext ctx, String talker, String content, int type) {
         try {
-            Object q1 = r1A.invoke(null, talker);
+            Object q1 = createQ1(ctx, talker);
             if (q1 == null) {
-                ctx.logMessage("主动发送", "ActiveSender 失败: R1.a 返回 null | talker=" + ctx.trimValue(talker));
+                ctx.logMessage("主动发送", "ActiveSender 失败: Q1 创建失败 | talker=" + ctx.trimValue(talker));
                 return;
             }
-            ctx.logMessage("主动发送", "ActiveSender R1.a 完成"
+            q1G.invoke(q1, talker);
+            ctx.logMessage("主动发送", "ActiveSender Q1.g 完成"
                 + " | q1=" + q1.getClass().getName()
                 + " | talker=" + ctx.trimValue(talker));
 
@@ -149,5 +180,30 @@ public final class ActiveSender {
                 + t.getClass().getSimpleName() + " " + t.getMessage());
             ctx.log("ActiveSender doSend 异常: " + t);
         }
+    }
+
+    private static Object createQ1(MonitorContext ctx, String talker) throws Exception {
+        if (r1A != null) {
+            Object q1 = r1A.invoke(null, talker);
+            ctx.logMessage("主动发送", "ActiveSender R1.a 完成"
+                + " | r1=" + (r1ClassName.isEmpty() ? "<unknown>" : r1ClassName)
+                + " | q1=" + (q1 == null ? "null" : q1.getClass().getName())
+                + " | talker=" + ctx.trimValue(talker));
+            return q1;
+        }
+        return q1Constructor == null ? null : q1Constructor.newInstance();
+    }
+
+    private static Class<?> loadFirstClass(ClassLoader classLoader, String[] classNames) {
+        if (classLoader == null || classNames == null) {
+            return null;
+        }
+        for (String className : classNames) {
+            try {
+                return classLoader.loadClass(className);
+            } catch (Throwable ignored) {
+            }
+        }
+        return null;
     }
 }

@@ -1,229 +1,333 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFF2F4F7"
-    android:fillViewport="true">
+    android:background="@drawable/titanium_background">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingStart="14dp"
+        android:paddingTop="18dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="18dp">
 
-        <TextView
+        <!-- 作者: 花落, MIT License. Swipe navigation shell. -->
+        <ScrollView
+            android:id="@+id/scroll_settings"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/settings_title"
-            android:textColor="#FF1F2937"
-            android:textSize="26sp"
-            android:textStyle="bold"
-            android:gravity="center"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="20dp" />
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:fillViewport="true">
 
-        <!-- ============== 监听开关区块 ============== -->
-        <TextView
-            style="@style/SectionHeader"
-            android:text="监听" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="@drawable/card_background"
-            android:padding="16dp"
-            android:layout_marginBottom="20dp">
-
-            <Switch
-                android:id="@+id/switch_monitor"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/enable_monitor"
-                android:textSize="16sp"
-                android:layout_marginBottom="8dp" />
+                android:layout_height="wrap_content">
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="#FFEEEEEE"
-                android:layout_marginBottom="8dp" />
-
-            <Switch
-                android:id="@+id/switch_log"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/log_messages"
-                android:textSize="16sp" />
-        </LinearLayout>
-
-        <!-- ============== 主动发送区块 ============== -->
-        <TextView
-            style="@style/SectionHeader"
-            android:text="@string/send_section_title" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="@drawable/card_background"
-            android:padding="16dp"
-            android:layout_marginBottom="20dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/send_section_hint"
-                android:textColor="#FF6B7280"
-                android:textSize="12sp"
-                android:layout_marginBottom="12dp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/send_talker_hint"
-                android:textColor="#FF374151"
-                android:textSize="13sp"
-                android:layout_marginBottom="4dp" />
-
-            <EditText
-                android:id="@+id/et_send_talker"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/input_background"
-                android:padding="12dp"
-                android:textSize="14sp"
-                android:singleLine="true"
-                android:inputType="text"
-                android:hint="@string/send_default_talker"
-                android:layout_marginBottom="12dp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/send_content_hint"
-                android:textColor="#FF374151"
-                android:textSize="13sp"
-                android:layout_marginBottom="4dp" />
-
-            <EditText
-                android:id="@+id/et_send_content"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/input_background"
-                android:padding="12dp"
-                android:textSize="14sp"
-                android:minLines="2"
-                android:maxLines="5"
-                android:gravity="top|start"
-                android:inputType="textMultiLine"
-                android:layout_marginBottom="12dp" />
-
-            <Button
-                android:id="@+id/btn_send"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/send_button"
-                android:textColor="#FFFFFFFF"
-                android:backgroundTint="#FF2563EB" />
-        </LinearLayout>
-
-        <!-- ============== 日志位置区块 ============== -->
-        <TextView
-            style="@style/SectionHeader"
-            android:text="@string/save_location" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="@drawable/card_background"
-            android:padding="16dp"
-            android:layout_marginBottom="20dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/log_location_hint"
-                android:textColor="#FF6B7280"
-                android:textSize="12sp"
-                android:layout_marginBottom="8dp" />
-
-            <TextView
-                android:id="@+id/tv_location"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="/sdcard/WeChatMonitor"
-                android:textColor="#FF374151"
-                android:textSize="13sp"
-                android:fontFamily="monospace" />
-        </LinearLayout>
-
-        <!-- ============== 状态区块 ============== -->
-        <TextView
-            style="@style/SectionHeader"
-            android:text="状态" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="@drawable/card_background"
-            android:padding="16dp"
-            android:layout_marginBottom="20dp">
-
-            <TextView
-                android:id="@+id/tv_status"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/status_stopped"
-                android:textColor="#FF374151"
-                android:textSize="14sp" />
-        </LinearLayout>
-
-        <!-- ============== 消息预览区块 ============== -->
-        <TextView
-            style="@style/SectionHeader"
-            android:text="@string/preview_title" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:background="@drawable/card_background"
-            android:padding="12dp"
-            android:layout_marginBottom="20dp">
-
-            <ScrollView
-                android:layout_width="match_parent"
-                android:layout_height="200dp">
-
-                <TextView
-                    android:id="@+id/tv_preview"
+                <LinearLayout
+                    android:id="@+id/page_home"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/preview_empty"
-                    android:textColor="#FF374151"
-                    android:textSize="13sp"
-                    android:fontFamily="monospace" />
-            </ScrollView>
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        style="@style/GlassSection"
+                        android:layout_marginBottom="16dp">
+
+                        <TextView
+                            style="@style/ModuleTitle"
+                            android:text="@string/home_title" />
+
+                        <TextView
+                            style="@style/ModuleDescription"
+                            android:text="@string/home_desc" />
+
+                        <View style="@style/GlassDivider" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/section_status"
+                                android:textColor="#FF2563EB"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tv_status"
+                                android:layout_width="wrap_content"
+                                android:layout_height="42dp"
+                                android:background="@drawable/status_pill"
+                                android:gravity="center"
+                                android:minWidth="104dp"
+                                android:paddingStart="16dp"
+                                android:paddingEnd="16dp"
+                                android:text="@string/status_stopped"
+                                android:textColor="#FFFFFFFF"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        style="@style/GlassSection"
+                        android:padding="12dp">
+
+                        <TextView
+                            style="@style/ModuleTitle"
+                            android:text="@string/module_preview_title" />
+
+                        <TextView
+                            style="@style/ModuleDescription"
+                            android:text="@string/module_preview_desc" />
+
+                        <View style="@style/GlassDivider" />
+
+                        <ScrollView
+                            android:layout_width="match_parent"
+                            android:layout_height="260dp"
+                            android:background="@drawable/glass_code_box"
+                            android:padding="12dp">
+
+                            <TextView
+                                android:id="@+id/tv_preview"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="monospace"
+                                android:text="@string/preview_empty"
+                                android:textColor="#FF1F2937"
+                                android:textSize="13sp" />
+                        </ScrollView>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/page_features"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        style="@style/GlassSection"
+                        android:layout_marginBottom="16dp">
+
+                        <TextView
+                            style="@style/ModuleTitle"
+                            android:text="@string/features_title" />
+
+                        <TextView
+                            style="@style/ModuleDescription"
+                            android:text="@string/features_desc" />
+
+                        <View style="@style/GlassDivider" />
+
+                        <TextView
+                            style="@style/FieldLabel"
+                            android:text="@string/send_talker_hint" />
+
+                        <EditText
+                            android:id="@+id/et_send_talker"
+                            style="@style/GlassInput"
+                            android:hint="@string/send_default_talker"
+                            android:inputType="text"
+                            android:singleLine="true" />
+
+                        <TextView
+                            style="@style/FieldLabel"
+                            android:layout_marginTop="12dp"
+                            android:text="@string/send_content_hint" />
+
+                        <EditText
+                            android:id="@+id/et_send_content"
+                            style="@style/GlassInput"
+                            android:gravity="top|start"
+                            android:inputType="textMultiLine"
+                            android:maxLines="5"
+                            android:minLines="3" />
+
+                        <Button
+                            android:id="@+id/btn_send"
+                            style="@style/TitaniumPrimaryButton"
+                            android:layout_marginTop="14dp"
+                            android:text="@string/send_button" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        style="@style/GlassSection"
+                        android:layout_marginBottom="16dp">
+
+                        <!-- 作者: 花落, MIT License. QR capture active trigger buttons. -->
+                        <TextView
+                            style="@style/ModuleTitle"
+                            android:text="@string/qr_capture_title" />
+
+                        <TextView
+                            style="@style/ModuleDescription"
+                            android:text="@string/qr_capture_desc" />
+
+                        <View style="@style/GlassDivider" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:weightSum="2">
+
+                            <Button
+                                android:id="@+id/btn_capture_collect"
+                                style="@style/TitaniumPrimaryButton"
+                                android:layout_width="0dp"
+                                android:layout_marginEnd="6dp"
+                                android:layout_weight="1"
+                                android:text="@string/capture_collect_qr" />
+
+                            <Button
+                                android:id="@+id/btn_capture_reward"
+                                style="@style/TitaniumSecondaryButton"
+                                android:layout_width="0dp"
+                                android:layout_marginStart="6dp"
+                                android:layout_weight="1"
+                                android:text="@string/capture_reward_qr" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        style="@style/GlassSection">
+
+                        <TextView
+                            style="@style/ModuleTitle"
+                            android:text="@string/module_logs_title" />
+
+                        <TextView
+                            style="@style/ModuleDescription"
+                            android:text="@string/module_logs_desc" />
+
+                        <View style="@style/GlassDivider" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:weightSum="2">
+
+                            <Button
+                                android:id="@+id/btn_export"
+                                style="@style/TitaniumSecondaryButton"
+                                android:layout_width="0dp"
+                                android:layout_marginEnd="6dp"
+                                android:layout_weight="1"
+                                android:text="@string/export_logs" />
+
+                            <Button
+                                android:id="@+id/btn_clear"
+                                style="@style/TitaniumDangerButton"
+                                android:layout_width="0dp"
+                                android:layout_marginStart="6dp"
+                                android:layout_weight="1"
+                                android:text="@string/clear_logs" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/page_settings"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        style="@style/GlassSection"
+                        android:layout_marginBottom="16dp">
+
+                        <TextView
+                            style="@style/ModuleTitle"
+                            android:text="@string/settings_page_title" />
+
+                        <TextView
+                            style="@style/ModuleDescription"
+                            android:text="@string/settings_page_desc" />
+
+                        <View style="@style/GlassDivider" />
+
+                        <Switch
+                            android:id="@+id/switch_monitor"
+                            style="@style/GlassSwitch"
+                            android:text="@string/enable_monitor" />
+
+                        <Switch
+                            android:id="@+id/switch_log"
+                            style="@style/GlassSwitch"
+                            android:text="@string/log_messages" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        style="@style/GlassSection">
+
+                        <TextView
+                            style="@style/FieldLabel"
+                            android:text="@string/save_location" />
+
+                        <TextView
+                            android:id="@+id/tv_location"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/glass_code_box"
+                            android:fontFamily="monospace"
+                            android:padding="12dp"
+                            android:text="/sdcard/WeChatMonitor"
+                            android:textColor="#FF1F2937"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            style="@style/MutedText"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/log_location_hint" />
+                    </LinearLayout>
+                </LinearLayout>
+            </FrameLayout>
+        </ScrollView>
+
+        <LinearLayout
+            style="@style/GlassSection"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal"
+            android:padding="8dp"
+            android:weightSum="3">
+
+            <Button
+                android:id="@+id/nav_home"
+                style="@style/TitaniumNavButton"
+                android:layout_width="0dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:text="@string/page_home" />
+
+            <Button
+                android:id="@+id/nav_features"
+                style="@style/TitaniumNavButton"
+                android:layout_width="0dp"
+                android:layout_marginStart="3dp"
+                android:layout_marginEnd="3dp"
+                android:layout_weight="1"
+                android:text="@string/page_features" />
+
+            <Button
+                android:id="@+id/nav_settings"
+                style="@style/TitaniumNavButton"
+                android:layout_width="0dp"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:text="@string/page_settings" />
         </LinearLayout>
-
-        <!-- ============== 操作按钮 ============== -->
-        <Button
-            android:id="@+id/btn_export"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/export_logs"
-            android:layout_marginBottom="8dp" />
-
-        <Button
-            android:id="@+id/btn_clear"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/clear_logs"
-            android:textColor="#FFFFFFFF"
-            android:backgroundTint="#FFEF4444" />
-
     </LinearLayout>
-</ScrollView>
+</FrameLayout>

@@ -9,6 +9,8 @@ import com.wechat.monitor.ConfigManager;
 import com.wechat.monitor.MessageDatabase;
 import com.wechat.monitor.MessageLogger;
 import com.wechat.monitor.PayMessageMonitor;
+import com.wechat.monitor.model.DynamicHookTargets;
+import com.wechat.monitor.model.HookTargets;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -23,6 +25,7 @@ public final class MonitorContext {
     public static final String TAG = "WeChatMonitor";
     public static final String WECHAT_PACKAGE = "com.tencent.mm";
     private static final int MAX_VALUE_LEN = 300;
+    private static volatile MonitorContext instance;
 
     private final String processName;
     private ClassLoader classLoader;
@@ -35,11 +38,18 @@ public final class MonitorContext {
     private long lastFingerprintAt = 0L;
     private int eventBusTraceCount = 0;
     private final Map<String, String> talkerNames = new ConcurrentHashMap<>();
+    private volatile List<Object> cachedContactList = new ArrayList<>();
     private volatile String currentChatTalker = "";
     private volatile String currentChatTitle = "";
+    private volatile DynamicHookTargets dynamicHookTargets = DynamicHookTargets.EMPTY;
 
     public MonitorContext(String processName) {
         this.processName = processName;
+        instance = this;
+    }
+
+    public static MonitorContext getInstance() {
+        return instance;
     }
 
     public void setClassLoader(ClassLoader classLoader) {
@@ -48,6 +58,35 @@ public final class MonitorContext {
 
     public ClassLoader getClassLoader() {
         return classLoader;
+    }
+
+    public void setDynamicHookTargets(DynamicHookTargets dynamicHookTargets) {
+        this.dynamicHookTargets = dynamicHookTargets == null ? DynamicHookTargets.EMPTY : dynamicHookTargets;
+    }
+
+    public String[] getQ1Candidates() {
+        return dynamicHookTargets.q1Candidates(HookTargets.Q1_CANDIDATES);
+    }
+
+    public String[] getR1Candidates() {
+        return dynamicHookTargets.r1Candidates(HookTargets.R1_CANDIDATES);
+    }
+
+    public String[] getNetSceneSendCandidates() {
+        return dynamicHookTargets.netSceneSendCandidates(HookTargets.NET_SCENE_SEND_CANDIDATES);
+    }
+
+    public String[] getMessageInfoCandidates() {
+        return dynamicHookTargets.messageInfoCandidates(HookTargets.MESSAGE_INFO_CANDIDATES);
+    }
+
+    public String[] getMessageStorageCandidates() {
+        return dynamicHookTargets.messageStorageCandidates(HookTargets.MESSAGE_STORAGE_CANDIDATES);
+    }
+
+    public String[] getMessageStorageInsertHelperCandidates() {
+        return dynamicHookTargets.messageStorageInsertHelperCandidates(
+            HookTargets.MESSAGE_STORAGE_INSERT_HELPER_CANDIDATES);
     }
 
     public String getProcessName() {
@@ -149,6 +188,10 @@ public final class MonitorContext {
         return !normalizedName.equals(previous);
     }
 
+    public Map<String, String> getTalkerNames() {
+        return talkerNames;
+    }
+
     public String getTalkerDisplayName(String talker) {
         String normalizedTalker = trimValue(talker);
         if (normalizedTalker.isEmpty()) {
@@ -173,6 +216,52 @@ public final class MonitorContext {
         currentChatTalker = normalizedTalker;
         currentChatTitle = normalizedTitle;
         rememberTalkerName(normalizedTalker, normalizedTitle);
+    }
+
+    public void cacheContactList(List<?> contacts) {
+        if (contacts == null) {
+            return;
+        }
+        cachedContactList = new ArrayList<>(contacts);
+        for (Object contact : contacts) {
+            extractAndCacheContact(contact);
+        }
+    }
+
+    private void extractAndCacheContact(Object contact) {
+        if (contact == null) {
+            return;
+        }
+        String username = firstNonEmptyField(contact, "field_username", "field_encryptUsername", "field_userName");
+        if (username.isEmpty()) {
+            username = firstNonEmptyMethod(contact, "e1", "getUsername", "getUserName");
+        }
+        String displayName = firstNonEmptyMethod(contact, "h2", "O0", "u0", "getDisplayName", "getRemark", "getNickname");
+        if (displayName.isEmpty()) {
+            displayName = firstNonEmptyField(contact, "field_conRemark", "field_nickname", "field_alias");
+        }
+        if (!username.isEmpty() && !displayName.isEmpty()) {
+            rememberTalkerName(username, displayName);
+        }
+    }
+
+    public String getContactListText() {
+        if (cachedContactList.isEmpty()) {
+            return "暂无通讯录数据\n提示：在微信主界面滑动通讯录列表后再刷新";
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append("通讯录总数: ").append(cachedContactList.size()).append("\n\n");
+        int count = 0;
+        for (Map.Entry<String, String> entry : talkerNames.entrySet()) {
+            count++;
+            sb.append(count).append(". ").append(entry.getValue())
+                .append("\n   wxid: ").append(entry.getKey()).append("\n\n");
+            if (count >= 200) {
+                sb.append("... (显示前200条)");
+                break;
+            }
+        }
+        return sb.toString();
     }
 
     public List<String> getRecentPreviewMessages(int limit) {
